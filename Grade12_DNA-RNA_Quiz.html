@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 12 Life Sciences - DNA RNA Quiz</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#172554;margin:0;padding:20px}
+main{max-width:760px;margin:25px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 4px 18px #0001}
+h1{color:#155e75;font-size:25px}
+.sub{color:#64748b}
+.progress{height:9px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:15px 0}
+#bar{height:100%;background:#0d9488;width:0}
+#options{display:grid;gap:10px;margin:22px 0}
+.option{padding:14px;text-align:left;border:1px solid #cbd5e1;border-radius:9px;background:white;cursor:pointer;font-size:16px}
+.option:hover{background:#ecfeff}
+.option:disabled{cursor:default;color:#172554}
+.correct{background:#dcfce7!important;border-color:#16a34a!important}
+.wrong{background:#fee2e2!important;border-color:#dc2626!important}
+#feedback{padding:15px;border-radius:9px;background:#f1f5f9;line-height:1.5}
+button.next{background:#0f766e;color:white;border:0;padding:13px 20px;border-radius:9px;cursor:pointer;font-size:16px}
+button:disabled{opacity:.5}
+.small{font-size:13px;color:#64748b}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Grade 12 Life Sciences</h1>
+<h2>DNA, RNA and Protein Synthesis</h2>
+<p class="sub">OCR Biology A H420 | 40 recall questions</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="count">Question 1 of 40</p>
+<p id="section" class="small"></p>
+<h3 id="question"></h3>
+<div id="options"></div>
+<div id="feedback" class="hidden" aria-live="polite"></div>
+<br>
+<button id="next" class="next" disabled>Next question</button>
+<div id="result" class="hidden"></div>
+<p class="small">Independent revision and classroom practice resource.</p>
+</main>
+<script>
+const data = [
+["DNA structure", "What does DNA stand for?",["Deoxyribonucleic acid","Dinitrogen nucleic acid","Deoxyribose nitrogen acid","Double nucleic acid"],0,"DNA stands for deoxyribonucleic acid."],
+["DNA structure","What is the basic building block of DNA?",["Amino acid","Nucleotide","Glucose","Fatty acid"],1,"DNA is a polymer made of nucleotide monomers."],
+["DNA structure","Which three components make up a DNA nucleotide?",["Phosphate, deoxyribose and a nitrogenous base","Phosphate, ribose and glucose","Glycerol, phosphate and a base","Amino acid, sugar and phosphate"],0,"A DNA nucleotide contains phosphate, deoxyribose and a nitrogenous base."],
+["DNA structure","Which four bases are found in DNA?",["A, U, C and G","A, T, C and G","A, T, U and G","T, U, C and G"],1,"The four bases are adenine, thymine, cytosine and guanine."],
+["DNA structure","Which base pairs with adenine in DNA?",["Guanine","Cytosine","Thymine","Uracil"],2,"Adenine pairs with thymine."],
+["DNA structure","Which base pairs with cytosine?",["Adenine","Guanine","Thymine","Uracil"],1,"Cytosine pairs with guanine."],
+["DNA structure","What type of bond holds complementary bases together?",["Peptide","Ionic","Hydrogen","Glycosidic"],2,"Hydrogen bonds join complementary bases."],
+["DNA structure","What is the shape of DNA?",["Single helix","Double helix","Triple helix","Straight chain"],1,"DNA has a double helix structure."],
+["DNA structure","What is complementary base pairing?",["Bases pair randomly","A pairs with C and G pairs with T","A pairs with T and C pairs with G","All bases pair with all others"],2,"A pairs with T; C pairs with G."],
+["DNA structure","Which sugar is found in DNA?",["Ribose","Glucose","Deoxyribose","Fructose"],2,"DNA contains deoxyribose sugar."],
+["DNA replication","What is DNA replication?",["Production of proteins","Copying of DNA","Breakdown of RNA","Joining amino acids"],1,"DNA replication produces a copy of DNA."],
+["DNA replication","When does DNA replication occur?",["G1 phase","S phase of interphase","Mitosis only","Cytokinesis"],1,"DNA replication occurs in the S phase."],
+["DNA replication","Which enzyme separates the two DNA strands?",["DNA polymerase","Ligase","Helicase","Amylase"],2,"Helicase breaks hydrogen bonds and unwinds DNA."],
+["DNA replication","Which enzyme adds complementary DNA nucleotides?",["DNA polymerase","RNA polymerase","Lipase","Protease"],0,"DNA polymerase adds complementary nucleotides."],
+["DNA replication","What is semi-conservative replication?",["Both strands are new","Both strands are original","Each new molecule has one original and one new strand","DNA is copied randomly"],2,"Each replicated DNA molecule retains one original strand."],
+["DNA replication","What happens to hydrogen bonds during replication?",["They strengthen permanently","They break to separate strands","They become peptide bonds","They become phosphodiester bonds"],1,"Hydrogen bonds are broken to separate the strands."],
+["DNA replication","Why must DNA replicate before cell division?",["To reduce chromosome number","So each daughter cell receives genetic information","To produce ATP","To destroy proteins"],1,"Each daughter cell needs a complete copy of genetic information."],
+["DNA replication","What is complementary to A-T-C-G?",["A-T-C-G","T-A-G-C","G-C-A-T","U-A-G-C"],1,"The complementary sequence is T-A-G-C."],
+["RNA","What does RNA stand for?",["Ribonucleic acid","Ribosomal nitrogen acid","Reactive nucleic acid","Replicated nucleic acid"],0,"RNA stands for ribonucleic acid."],
+["RNA","Which sugar is found in RNA?",["Deoxyribose","Glucose","Ribose","Fructose"],2,"RNA contains ribose."],
+["RNA","Which base replaces thymine in RNA?",["Cytosine","Uracil","Guanine","Adenine"],1,"RNA contains uracil instead of thymine."],
+["RNA","What is the usual structure of RNA?",["Double-stranded","Triple-stranded","Single-stranded","Four-stranded"],2,"RNA is usually single-stranded."],
+["RNA","What is the main function of mRNA?",["Carry genetic instructions to ribosomes","Transport oxygen","Break down proteins","Store lipids"],0,"Messenger RNA carries genetic instructions from DNA to ribosomes."],
+["RNA","What is the main function of tRNA?",["Copy DNA","Carry amino acids to ribosomes","Produce glucose","Break hydrogen bonds"],1,"Transfer RNA transports amino acids to ribosomes."],
+["RNA","What is the role of rRNA?",["Forms part of ribosomes","Stores all genetic information","Carries oxygen","Replicates DNA"],0,"Ribosomal RNA is part of ribosome structure and function."],
+["RNA","Which RNA base pairs with adenine?",["Thymine","Cytosine","Uracil","Guanine"],2,"Adenine pairs with uracil in RNA."],
+["Transcription","What is transcription?",["Production of DNA from protein","Synthesis of RNA using DNA as a template","Joining amino acids","Copying an entire cell"],1,"Transcription makes RNA using a DNA template."],
+["Transcription","Where does transcription occur in eukaryotic cells?",["Ribosome","Cytoplasm","Nucleus","Cell membrane"],2,"Transcription occurs in the nucleus."],
+["Transcription","Which enzyme synthesises RNA?",["DNA ligase","RNA polymerase","Helicase","DNA polymerase"],1,"RNA polymerase joins RNA nucleotides."],
+["Transcription","Which DNA strand is used as the template?",["Both strands for the same gene","Template strand","Neither strand","Only the coding strand"],1,"RNA polymerase reads the template strand."],
+["Transcription","What is produced during transcription?",["mRNA","Amino acid","Glucose","DNA polymerase"],0,"A protein-coding gene is transcribed into an RNA transcript, which is processed into mature mRNA in eukaryotes."],
+["Transcription","Which RNA base pairs with adenine on the DNA template?",["Thymine","Guanine","Uracil","Cytosine"],2,"Uracil pairs with adenine."],
+["Transcription","What happens to mature mRNA in a eukaryotic cell?",["It leaves through a nuclear pore","It becomes DNA","It is immediately destroyed","It becomes a ribosome"],0,"Mature mRNA leaves the nucleus and travels to a ribosome."],
+["Translation","What is translation?",["Copying DNA","Using mRNA codons to assemble amino acids","Producing RNA","Breaking down glucose"],1,"Translation assembles amino acids according to mRNA codons."],
+["Translation","Where does translation take place?",["Nucleus","Ribosome","Golgi apparatus only","Cell membrane"],1,"Translation occurs at ribosomes."],
+["Translation","What is a codon?",["Three bases on mRNA","Three amino acids","A DNA enzyme","A type of protein"],0,"A codon is a three-base sequence on mRNA."],
+["Translation","What is an anticodon?",["Three bases on DNA","Three bases on tRNA complementary to an mRNA codon","An enzyme","A chain of amino acids"],1,"The anticodon on tRNA pairs with an mRNA codon."],
+["Translation","Which bond joins amino acids?",["Hydrogen","Ionic","Peptide","Phosphodiester"],2,"Peptide bonds join amino acids into polypeptides."],
+["Translation","What determines the sequence of amino acids in a protein?",["DNA base sequence","Amount of water","Number of mitochondria","Cell size"],0,"The DNA sequence determines mRNA codons and therefore amino acid order."],
+["Translation","What is the function of a stop codon?",["Signals the end of translation","Starts DNA replication","Adds another amino acid","Begins transcription"],0,"A stop codon signals termination of translation."]
+];
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+ answered=false;
+ const q=data[index];
+ $("count").textContent=`Question ${index+1} of ${data.length}`;
+ $("bar").style.width=((index+1)/data.length*100)+"%";
+ $("section").textContent=q[0];
+ $("question").textContent=q[1];
+ $("feedback").className="hidden";
+ $("feedback").textContent="";
+ $("options").innerHTML="";
+ $("next").disabled=true;
+ q[2].forEach((option,i)=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+option;
+  b.onclick=()=>answer(i);
+  $("options").appendChild(b);
+ });
+ $("next").textContent=index===data.length-1?"View final results":"Next question";
+}
+function answer(choice){
+ if(answered)return;
+ answered=true;
+ const q=data[index],buttons=[...$("options").children];
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q[3])b.classList.add("correct");
+  if(i===choice&&choice!==q[3])b.classList.add("wrong");
+ });
+ if(choice===q[3]){
+  score++;
+  $("feedback").innerHTML="<strong>Correct! Well done.</strong><br>"+q[4];
+ }else{
+  $("feedback").innerHTML="<strong>Not quite.</strong><br>Correct answer: "+q[2][q[3]]+"<br>"+q[4];
+ }
+ $("feedback").className="";
+ $("next").disabled=false;
+}
+$("next").onclick=()=>{
+ if(!answered)return;
+ if(index<data.length-1){index++;render();}
+ else finish();
+};
+function finish(){
+ $("count").textContent="Quiz completed";
+ $("section").textContent="";
+ $("question").textContent="";
+ $("options").innerHTML="";
+ $("feedback").className="hidden";
+ $("next").classList.add("hidden");
+ const percent=Math.round(score/data.length*100);
+ $("result").className="";
+ $("result").innerHTML=`<h2>Your results</h2><h1>${score} / ${data.length} (${percent}%)</h1><p>${percent>=80?"Excellent work!":percent>=60?"Good effort! Revise weaker areas.":percent>=40?"Keep practising and review the explanations.":"Further revision is recommended."}</p><button class="next" onclick="location.reload()">Retake quiz</button>`;
+}
+render();
+</script>
+</body>
+</html>
